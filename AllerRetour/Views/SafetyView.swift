@@ -1,16 +1,29 @@
 import SwiftUI
 import CoreLocation
 
+/// Safety tab on iPad and Mac. On iPhone the same cards are the first section of Guide.
 struct SafetyView: View {
     @Environment(AppStore.self) private var store
+
+    var body: some View {
+        Screen(title: "Safety") {
+            if let p = store.activePack {
+                CardGrid { SafetyCards(p: p) }
+            } else { EmptyTrip() }
+        }
+    }
+}
+
+/// Emergency numbers, call home, "I am here" and drop a pin, for one country.
+struct SafetyCards: View {
+    @Environment(AppStore.self) private var store
+    let p: CountryPack
     @State private var loc = OneShotLocation()
     @State private var pinning = false
 
     var body: some View {
         @Bindable var store = store
-        Screen(title: "Safety") {
-            if let p = store.activePack {
-                CardGrid {
+        Group {
                     GlassCard(title: "Emergency numbers · \(p.name)") {
                         ForEach(p.emergency, id: \.self) { e in
                             if let url = URL(string: "tel:\(e.number)") {
@@ -70,14 +83,12 @@ struct SafetyView: View {
                             Button { pinning = true; loc.request() } label: { Label("Pin this spot", systemImage: "mappin.and.ellipse") }.buttonStyle(.glassProminent)
                         }
                     }
-                }
-                .onChange(of: loc.last) { _, l in
+        }
+        .onChange(of: loc.last) { _, l in
                     if pinning, let l {
                         store.state.pin = Pin(label: "Pinned \(Date().formatted(date: .abbreviated, time: .shortened))", lat: l.coordinate.latitude, lon: l.coordinate.longitude, savedAt: Date())
                         pinning = false
                     }
                 }
-            } else { EmptyTrip() }
-        }
     }
 }

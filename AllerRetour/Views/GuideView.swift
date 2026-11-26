@@ -1,7 +1,7 @@
 import SwiftUI
 
 enum GuideSection: String, CaseIterable, Identifiable {
-    case all = "All", essentials = "Essentials", entry = "Entry", money = "Money", customs = "Customs", driving = "Driving", health = "Health", phrases = "Phrases", menu = "Menu"
+    case safety = "Safety & emergencies", all = "All", essentials = "Essentials", entry = "Entry", money = "Money", customs = "Customs", driving = "Driving", health = "Health", phrases = "Phrases", menu = "Menu"
     var id: String { rawValue }
 }
 
@@ -26,13 +26,16 @@ struct GuideView: View {
             .pickerStyle(.segmented)
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
-                    ForEach(GuideSection.allCases) { s in
+                    ForEach(GuideSection.allCases.filter { $0 != .safety || Layout.isPhone }) { s in
                         Button(s.rawValue) { withAnimation { section = s } }
                             .buttonStyle(section == s ? AnyButtonStyle(.glassProminent) : AnyButtonStyle(.glass))
                     }
                 }.padding(.vertical, 2)
             }
             CardGrid {
+                if Layout.isPhone && show(.safety) {
+                    SafetyCards(p: p)
+                }
                 if show(.essentials) {
                     GlassCard(title: "\(p.name) at a glance") {
                         Grid(alignment: .leading, horizontalSpacing: 16, verticalSpacing: 8) {
@@ -42,11 +45,14 @@ struct GuideView: View {
                         }
                         Text(p.water).font(.subheadline).foregroundStyle(.secondary)
                     }
-                    GlassCard(title: "Emergency numbers") {
-                        ForEach(p.emergency, id: \.self) { e in
-                            if let url = URL(string: "tel:\(e.number)") {
-                                Link(destination: url) {
-                                    HStack { Text(e.label).foregroundStyle(.primary); Spacer(); Text(e.number).font(.headline).foregroundStyle(e.primary ? Theme.danger : Color.accentColor) }.frame(minHeight: 36)
+                    // On iPhone the Safety section above already lists these, so skip the repeat in "All".
+                    if !Layout.isPhone || section == .essentials {
+                        GlassCard(title: "Emergency numbers") {
+                            ForEach(p.emergency, id: \.self) { e in
+                                if let url = URL(string: "tel:\(e.number)") {
+                                    Link(destination: url) {
+                                        HStack { Text(e.label).foregroundStyle(.primary); Spacer(); Text(e.number).font(.headline).foregroundStyle(e.primary ? Theme.danger : Color.accentColor) }.frame(minHeight: 36)
+                                    }
                                 }
                             }
                         }

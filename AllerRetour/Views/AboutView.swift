@@ -57,7 +57,7 @@ struct AboutView: View {
                 }
                 Section("About") {
                     LabeledContent("Licence", value: "GNU GPL v3 · free forever")
-                    LabeledContent("Source code", value: "[GITHUB LINK]")
+                    LabeledContent("Source code") { Link("github.com/meltemiapps/aller-retour-ios", destination: URL(string: "https://github.com/meltemiapps/aller-retour-ios")!) }
                     LabeledContent("Privacy", value: "No data collected")
                     Text("Country information is a guide only. Check official government travel advice before you travel.").font(.footnote).foregroundStyle(.secondary)
                 }

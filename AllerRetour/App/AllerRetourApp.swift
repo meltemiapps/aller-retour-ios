@@ -23,7 +23,7 @@ struct RootView: View {
     var body: some View {
         @Bindable var store = store
         TabView(selection: $store.tab) {
-            ForEach(AppTab.allCases, id: \.self) { t in
+            ForEach(Layout.tabs, id: \.self) { t in
                 Tab(t.title, systemImage: t.icon, value: t) {
                     NavigationStack { screen(for: t) }
                 }
@@ -44,4 +44,18 @@ struct RootView: View {
         case .kit: KitView()
         }
     }
+}
+
+/// iPhone shows five tabs: Safety lives inside Guide as its first section, so there is no More tab.
+/// iPad and Mac keep Safety as its own item in the sidebar.
+@MainActor
+enum Layout {
+    static var isPhone: Bool {
+        #if os(iOS)
+        return UIDevice.current.userInterfaceIdiom == .phone
+        #else
+        return false
+        #endif
+    }
+    static var tabs: [AppTab] { isPhone ? AppTab.allCases.filter { $0 != .safety } : AppTab.allCases }
 }
